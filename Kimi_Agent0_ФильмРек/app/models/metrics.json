@@ -1,0 +1,10 @@
+{
+  "rmse": 0.8642,
+  "mae": 0.661,
+  "precisionAt10": 0.0,
+  "ratingsTotal": 100836,
+  "ratingsTrain": 80669,
+  "ratingsTest": 20167,
+  "users": 610,
+  "movies": 9742
+}

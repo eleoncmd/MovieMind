@@ -1,0 +1,59 @@
+@startuml
+
+!theme plain
+skinparam defaultFontName "Roboto"
+skinparam defaultFontSize 14
+
+title Architecture Diagram
+
+actor User
+
+package "Frontend Application" as Frontend {
+  [Recommendations Component] --> [tRPC Client]
+}
+
+package "Backend API" as Backend {
+  [tRPC Server]
+  [Recommender Service]
+  [Connection (Drizzle ORM)]
+}
+
+package "Recommendation Model" as Model {
+  [SVD Model (movie_recommender.json)]
+}
+
+package "Database" as DB {
+  [PostgreSQL]
+  [ratings table]
+  [movies table]
+  [genres table]
+  [movie_genres table]
+  [users table]
+}
+
+package "Training Scripts" as Scripts {
+  [train-recommender.py]
+  [movie-seed-data.sql]
+  [movie_lens_prepare.py]
+}
+
+User --> Frontend : Views recommendations
+
+Frontend --> Backend : Requests recommendations (HTTP/tRPC)
+
+Backend --> [Recommender Service] : Calls service methods
+
+[Recommender Service] --> DB : Fetches user history (ratings)
+[Recommender Service] --> Model : Loads SVD model data
+[Recommender Service] --> DB : Fetches popular/content-based movies
+
+Scripts --> DB : Seeds initial data
+Scripts --> Model : Trains and saves SVD model
+
+DB --> [Connection (Drizzle ORM)] : Data access
+
+[Connection (Drizzle ORM)] --> PostgreSQL
+
+Frontend -up-> Backend : API Calls
+
+@enduml
